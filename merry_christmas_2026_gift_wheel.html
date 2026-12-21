@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Merry Christmas 2026 — Act of Service Wheel</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (classic serif) & Inter (clean sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Tone.js for subtle holiday tick/win sounds (synthesized, no external files) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    /* Custom Typography & Theme Variables */
+    :root {
+      --bg-forest: #0e241b;
+      --bg-forest-light: #163629;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --cream: #faf6ee;
+      --crimson: #8f1d21;
+      --charcoal: #2a2e33;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #0e241b 60%, #07140f 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Subtle Falling Snowflakes */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(250, 246, 238, 0.45);
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(105vh) translateX(25px) rotate(360deg); opacity: 0; }
+    }
+
+    /* ==================== TWINKLING STRING LIGHTS ==================== */
+    .string-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 15;
+      padding: 0 4px;
+      overflow: hidden;
+    }
+    .string-lights::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: -2%;
+      width: 104%;
+      height: 14px;
+      border-bottom: 2px solid rgba(15, 25, 20, 0.85);
+      border-radius: 50%;
+    }
+    .light-bulb {
+      position: relative;
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 10px;
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+    .light-bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 5px;
+      background: #1b2420;
+      border-radius: 2px 2px 0 0;
+    }
+    .light-bulb:nth-child(even) {
+      animation-duration: 2.3s;
+      animation-delay: -0.9s;
+    }
+    .light-bulb:nth-child(3n) {
+      animation-duration: 1.5s;
+      animation-delay: -0.4s;
+    }
+    .bulb-red { background: #ef4444; box-shadow: 0 0 12px 3px rgba(239, 68, 68, 0.75); }
+    .bulb-gold { background: #facc15; box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.75); }
+    .bulb-green { background: #22c55e; box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.7); }
+    .bulb-white { background: #fffbeb; box-shadow: 0 0 12px 3px rgba(255, 251, 235, 0.8); }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.8); }
+      100% { opacity: 1; transform: scale(1.06); filter: brightness(1.3); }
+    }
+
+    /* ==================== WHEEL RIM MARQUEE BULBS ==================== */
+    #wheel-marquee {
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .marquee-bulb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 9999px;
+      background: #fef08a;
+      box-shadow: 0 0 8px 2px rgba(254, 240, 138, 0.75);
+      opacity: 0.35;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .marquee-bulb.is-red {
+      background: #fca5a5;
+      box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.85);
+    }
+    .marquee-bulb.on {
+      opacity: 1;
+      transform: scale(1.28);
+    }
+
+    /* ==================== FROSTY SCREEN SHAKE (COAL) ==================== */
+    @keyframes frostyShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.5deg); }
+      30% { transform: translateX(8px) rotate(0.5deg); }
+      45% { transform: translateX(-6px) rotate(-0.3deg); }
+      60% { transform: translateX(6px) rotate(0.3deg); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+    .frosty-shake {
+      animation: frostyShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* ==================== JACKPOT MODAL GOLD GLOW ==================== */
+    .jackpot-glow {
+      animation: jackpotPulse 2s ease-in-out infinite alternate;
+    }
+    @keyframes jackpotPulse {
+      0% {
+        box-shadow: 0 0 25px rgba(212, 175, 55, 0.35), 0 20px 45px rgba(0, 0, 0, 0.6);
+        border-color: #d4af37;
+      }
+      100% {
+        box-shadow: 0 0 48px rgba(250, 204, 21, 0.65), 0 0 18px rgba(255, 255, 255, 0.25), 0 20px 45px rgba(0, 0, 0, 0.6);
+        border-color: #fef08a;
+      }
+    }
+
+    /* ==================== GOLD FOIL SHIMMER (BUTTON & VOUCHER) ==================== */
+    .shimmer-surface {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-surface::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-20deg);
+      animation: foilShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes foilShimmer {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* Wheel Pointer Bounce */
+    .pointer-bounce {
+      transform-origin: 50% 10%;
+      transition: transform 0.08s ease-out;
+    }
+    .pointer-tick {
+      transform: rotate(-18deg);
+    }
+
+    /* Vintage Ticket Voucher Border */
+    .voucher-card {
+      background: var(--cream);
+      color: #1f2421;
+      background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 0 0 3px var(--gold);
+    }
+
+    .voucher-inner-border {
+      border: 1.5px dashed rgba(143, 29, 33, 0.45);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Spin Button Glow & Tactile Feel */
+    .btn-spin {
+      background: linear-gradient(135deg, #d4af37 0%, #f0d77b 50%, #b88a1e 100%);
+      color: #18221d;
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-spin:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-spin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Modal Fade In */
+    .modal-backdrop {
+      background: rgba(5, 14, 10, 0.82);
+      backdrop-filter: blur(6px);
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-content {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Reveal animation for "Just Kidding!" after 5s */
+    .coal-reveal {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Print Styling: Only print the active voucher or the All Vouchers sheet */
+    #print-all-sheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        min-height: auto;
+      }
+      .no-print, .snowflake, #confetti-canvas {
+        display: none !important;
+      }
+      /* When printing a single won voucher */
+      body.printing-single #voucher-modal {
+        position: static !important;
+        background: #fff !important;
+        backdrop-filter: none !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      body.printing-single #voucher-modal .modal-content {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      body.printing-single .voucher-card {
+        box-shadow: none !important;
+        border: 3px solid #b88a1e !important;
+        break-inside: avoid;
+      }
+      .shimmer-surface::after {
+        display: none !important;
+      }
+      /* When printing all vouchers ahead of time */
+      body.printing-all #app-container,
+      body.printing-all #voucher-modal,
+      body.printing-all #jackpot-modal,
+      body.printing-all #coal-modal,
+      body.printing-all #editor-modal {
+        display: none !important;
+      }
+      body.printing-all #print-all-sheet {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 12px;
+      }
+      body.printing-all .print-voucher-item {
+        border: 2px solid #b88a1e;
+        border-radius: 14px;
+        padding: 18px;
+        background: #faf6ee !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-between px-4 py-6 sm:py-10">
+
+  <!-- Falling Snowflakes Container -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Twinkling Top Christmas String Lights -->
+  <div id="string-lights" class="string-lights no-print" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Interactive App Container -->
+  <main id="app-container" class="no-print relative z-10 w-full max-w-md mx-auto flex flex-col items-center text-center">
+
+    <!-- Discreet Edit Button (Top Right) so the creator can customize placeholders -->
+    <div class="w-full flex justify-end mb-1">
+      <button
+        id="open-editor-btn"
+        type="button"
+        aria-label="Customize Acts of Service"
+        title="Customize Acts of Service"
+        class="p-2 rounded-full text-amber-200/60 hover:text-amber-200 hover:bg-white/10 transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Header Section -->
+    <header class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-300/30 text-amber-200 text-xs font-medium tracking-widest uppercase mb-3">
+        <span>🎄</span> Christmas Gift Experience
+      </div>
+      <h1 class="font-serif-display text-4xl sm:text-5xl font-bold text-[#faf6ee] tracking-tight leading-tight drop-shadow">
+        Merry Christmas <span class="text-[#d4af37] italic">2026</span>
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-[#e6dfd1]/90 max-w-sm mx-auto leading-relaxed">
+        Since you already have everything, your gift is an <strong class="text-amber-200 font-semibold">Act of Service</strong>. Spin the wheel to claim your voucher!
+      </p>
+    </header>
+
+    <!-- Wheel Wrapper -->
+    <div class="relative w-full max-w-[340px] aspect-square flex items-center justify-center my-2">
+      <!-- Outer Decorative Ring -->
+      <div class="absolute inset-0 rounded-full border-4 border-[#d4af37]/70 shadow-[0_0_40px_rgba(212,175,55,0.25),inset_0_0_20px_rgba(0,0,0,0.6)] pointer-events-none"></div>
+
+      <!-- Glowing Marquee Bulbs Ring -->
+      <div id="wheel-marquee" aria-hidden="true"></div>
+
+      <!-- Top Pointer -->
+      <div id="wheel-pointer" class="pointer-bounce absolute -top-4 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]">
+        <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 42L4 10C4 5.58172 10.268 2 18 2C25.732 2 32 5.58172 32 10L18 42Z" fill="#d4af37" stroke="#faf6ee" stroke-width="2.5"/>
+          <circle cx="18" cy="11" r="4" fill="#8f1d21"/>
+        </svg>
+      </div>
+
+      <!-- HTML5 Wheel Canvas -->
+      <canvas id="wheel-canvas" class="w-full h-full rounded-full cursor-pointer"></canvas>
+
+      <!-- Center Hub Button -->
+      <button
+        id="center-spin-btn"
+        type="button"
+        aria-label="Spin Wheel"
+        class="absolute w-16 h-16 rounded-full bg-gradient-to-br from-[#8f1d21] to-[#5e1013] border-4 border-[#d4af37] shadow-lg flex items-center justify-center text-[#faf6ee] font-serif-display font-bold text-xs tracking-wider uppercase active:scale-95 transition z-10"
+      >
+        Spin
+      </button>
+    </div>
+
+    <!-- Primary Spin Action Button -->
+    <div class="w-full mt-7 flex flex-col items-center gap-3">
+      <button
+        id="spin-btn"
+        type="button"
+        class="btn-spin shimmer-surface w-full max-w-[280px] py-4 px-8 rounded-full font-bold text-lg tracking-wide uppercase flex items-center justify-center gap-2"
+      >
+        <span>Spin the Wheel</span>
+        <span aria-hidden="true">🎁</span>
+      </button>
+
+      <!-- Status / Helper Note -->
+      <p id="status-note" class="text-xs text-amber-100/70 h-4"></p>
+    </div>
+
+    <!-- Discreet Footer -->
+    <footer class="mt-10 pt-5 border-t border-white/10 w-full flex flex-col items-center gap-3">
+      <div class="flex items-center gap-4 text-xs text-amber-100/60">
+        <button id="print-all-btn" type="button" class="underline underline-offset-4 hover:text-amber-200 transition py-1 px-2">
+          Print All Vouchers
+        </button>
+        <span aria-hidden="true">•</span>
+        <button id="reset-demo-btn" type="button" class="underline underline-offset-4 hover:text-amber-200 transition py-1 px-2">
+          Reset Spin
+        </button>
+      </div>
+      <p class="text-[11px] text-white/35">Redeemable anytime in 2027</p>
+    </footer>
+  </main>
+
+  <!-- ==================== MODAL 1: LUMP OF COAL (5-SECOND JOKE DELAY) ==================== -->
+  <div id="coal-modal" class="no-print hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-content w-full max-w-sm rounded-3xl bg-[#1b1e21] border-2 border-[#3f454c] p-7 text-center shadow-2xl">
+      <div id="coal-emoji" class="text-6xl mb-4 select-none">🪨</div>
+      <h2 id="coal-title" class="font-serif-display text-3xl font-bold text-gray-100 mb-2">
+        You win: A Lump of Coal
+      </h2>
+      <p id="coal-subtitle" class="text-sm text-gray-400 leading-relaxed mb-6">
+        Better luck next year.
+      </p>
+
+      <!-- Punchline area: COMPLETELY EMPTY for the first 5 seconds -->
+      <div id="coal-punchline-container" class="hidden coal-reveal pt-4 border-t border-white/10">
+        <p class="font-serif-display italic text-2xl text-[#d4af37] mb-2">
+          Just kidding!
+        </p>
+        <p class="text-sm text-[#e6dfd1]/85 mb-5">
+          Go ahead and give it another spin—I'll take the coal off the table for this one.
+        </p>
+        <button
+          id="coal-respin-btn"
+          type="button"
+          class="btn-spin w-full py-3.5 px-6 rounded-full font-bold text-base uppercase tracking-wide"
+        >
+          Spin Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: RARE JACKPOT PICKER ==================== -->
+  <div id="jackpot-modal" class="no-print hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-content jackpot-glow w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-[#122b20] border-2 border-[#d4af37] p-6 text-center shadow-2xl">
+      <div class="text-5xl mb-2">🏆</div>
+      <p class="text-xs font-bold tracking-[0.2em] uppercase text-[#d4af37] mb-1">Rare Jackpot Hit!</p>
+      <h2 class="font-serif-display text-3xl font-bold text-[#faf6ee] mb-2">
+        You Pick Your Gift
+      </h2>
+      <p class="text-sm text-[#e6dfd1]/85 mb-5">
+        Lucky spin! Choose <strong>whichever Act of Service</strong> you want from the list below to claim your voucher:
+      </p>
+
+      <div id="jackpot-choices" class="flex flex-col gap-2.5 text-left">
+        <!-- Populated dynamically from SERVICES -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: WINNING VOUCHER ==================== -->
+  <div id="voucher-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-content w-full max-w-sm">
+      <!-- Printable Physical Ticket -->
+      <div class="voucher-card shimmer-surface rounded-2xl p-2">
+        <div class="voucher-inner-border rounded-xl p-6 text-center">
+          <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.18em] uppercase text-[#8f1d21] mb-3">
+            <span>★ Official Voucher ★</span>
+            <span>Christmas 2026</span>
+          </div>
+
+          <h2 id="voucher-service-title" class="font-serif-display text-3xl font-bold text-[#14281f] mb-2 leading-tight">
+            Service #1
+          </h2>
+
+          <p id="voucher-service-desc" class="text-sm text-[#3f4642] leading-relaxed mb-5">
+            [Add Act of Service #1]
+          </p>
+
+          <div class="border-t border-b border-[#d4af37]/60 py-3 my-4 flex flex-col gap-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#8f1d21]">
+              Redeemable Anytime in 2027
+            </span>
+            <span class="text-xs text-[#555c58]">
+              Good for one (1) complimentary redemption
+            </span>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between text-[11px] font-mono text-[#555c58]">
+            <span>CODE:</span>
+            <span id="voucher-code" class="font-bold text-[#14281f] tracking-wider">XMAS26-XXXX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voucher Action Buttons (Hidden when printing) -->
+      <div class="no-print mt-4 flex flex-col gap-2.5">
+        <button
+          id="print-voucher-btn"
+          type="button"
+          class="btn-spin w-full py-3.5 px-6 rounded-full font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2"
+        >
+          <span>Print Voucher</span>
+          <span aria-hidden="true">🖨️</span>
+        </button>
+        <button
+          id="close-voucher-btn"
+          type="button"
+          class="w-full py-2.5 text-xs font-medium text-amber-100/75 hover:text-amber-100 underline underline-offset-4 transition"
+        >
+          Spin Again / Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CUSTOMIZE PLACEHOLDERS (GEAR ICON) ==================== -->
+  <div id="editor-modal" class="no-print hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-content w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-[#122b20] border border-[#d4af37]/60 p-6 text-left shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif-display text-2xl font-bold text-[#faf6ee]">Customize Services</h2>
+        <button id="close-editor-btn" type="button" class="text-amber-200/70 hover:text-white text-xl leading-none p-1">&times;</button>
+      </div>
+      <p class="text-xs text-[#e6dfd1]/75 mb-4">
+        Edit the 5 acts of service below. Changes are saved automatically in your browser (or you can edit the <code class="text-amber-200">DEFAULT_SERVICES</code> array directly in the code).
+      </p>
+
+      <div id="editor-fields" class="flex flex-col gap-3 mb-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex gap-2">
+        <button id="save-editor-btn" type="button" class="btn-spin flex-1 py-3 rounded-full font-bold text-sm uppercase tracking-wide">
+          Save Changes
+        </button>
+        <button id="restore-defaults-btn" type="button" class="px-4 py-3 rounded-full border border-white/20 text-xs text-amber-100/80 hover:bg-white/10">
+          Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT-ONLY: ALL VOUCHERS SHEET ==================== -->
+  <section id="print-all-sheet" aria-hidden="true">
+    <!-- Dynamically populated with 5 Services + 1 Jackpot Wildcard when clicking "Print All Vouchers" -->
+  </section>
+
+  <script>
+    /**
+     * =========================================================================
+     * DEFAULT ACTS OF SERVICE (Edit these directly before hosting, or use the
+     * gear icon in the top-right corner of the app to customize in-browser!)
+     * =========================================================================
+     */
+    const DEFAULT_SERVICES = [
+      { id: 1, title: "Service #1", desc: "[Add Act of Service #1]" },
+      { id: 2, title: "Service #2", desc: "[Add Act of Service #2]" },
+      { id: 3, title: "Service #3", desc: "[Add Act of Service #3]" },
+      { id: 4, title: "Service #4", desc: "[Add Act of Service #4]" },
+      { id: 5, title: "Service #5", desc: "[Add Act of Service #5]" }
+    ];
+
+    const STORAGE_KEY = "xmas2026_services_v1";
+
+    // Load saved services from localStorage, falling back to DEFAULT_SERVICES
+    function loadServices() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 5) return parsed;
+        }
+      } catch (e) {
+        console.warn("Could not read localStorage:", e);
+      }
+      return DEFAULT_SERVICES.map(s => ({ ...s }));
+    }
+
+    let services = loadServices();
+
+    /**
+     * Build the 7 slices of the prize wheel.
+     * Angles/weights:
+     * - 5 Services: standard size (weight 1.0 each)
+     * - Lump of Coal: standard size (weight 0.85)
+     * - Rare JACKPOT: smaller gold slice (weight 0.55)
+     */
+    function getWheelSlices() {
+      return [
+        { type: "service", index: 0, label: services[0].title, weight: 1.0,  bg: "#8f1d21", text: "#faf6ee" },
+        { type: "service", index: 1, label: services[1].title, weight: 1.0,  bg: "#1b4332", text: "#faf6ee" },
+        { type: "coal",              label: "Lump of Coal",    weight: 0.85, bg: "#2a2e33", text: "#d1d5db" },
+        { type: "service", index: 2, label: services[2].title, weight: 1.0,  bg: "#b88a1e", text: "#18221d" },
+        { type: "service", index: 3, label: services[3].title, weight: 1.0,  bg: "#faf6ee", text: "#18221d" },
+        { type: "jackpot",           label: "JACKPOT",         weight: 0.55, bg: "#f0d77b", text: "#5e1013" },
+        { type: "service", index: 4, label: services[4].title, weight: 1.0,  bg: "#6d1418", text: "#faf6ee" }
+      ];
+    }
+
+    // ==================== STATE ====================
+    let wheelSlices = getWheelSlices();
+    let currentRotation = 0; // radians
+    let isSpinning = false;
+    let coalAlreadyHit = false; // Track if coal joke has played
+    let spinCount = 0; // Track spin sequence: 1 = coal, 2 = jackpot, 3+ = random
+    let lastTickSlice = -1;
+    let coalTimeoutId = null;
+
+    // ==================== SOUND EFFECTS (Tone.js) ====================
+    let tickSynth = null;
+    let winSynth = null;
+
+    function initAudio() {
+      try {
+        if (!tickSynth && typeof Tone !== "undefined") {
+          tickSynth = new Tone.MembraneSynth({
+            pitchDecay: 0.01,
+            octaves: 2,
+            envelope: { attack: 0.001, decay: 0.04, sustain: 0 }
+          }).toDestination();
+          tickSynth.volume.value = -18;
+
+          winSynth = new Tone.PolySynth(Tone.Synth, {
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.8 }
+          }).toDestination();
+          winSynth.volume.value = -12;
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playTick() {
+      try {
+        if (tickSynth && Tone.context.state === "running") {
+          tickSynth.triggerAttackRelease("C5", "64n");
+        }
+      } catch (e) {}
+    }
+
+    function playWinChime() {
+      try {
+        if (winSynth && Tone.context.state === "running") {
+          const now = Tone.now();
+          winSynth.triggerAttackRelease(["C5", "E5", "G5"], "4n", now);
+          winSynth.triggerAttackRelease(["E5", "G5", "C6"], "2n", now + 0.18);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== SNOWFLAKES ====================
+    function createSnowflakes() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (Math.random() * 12 + 8) + "px";
+        el.style.animationDuration = (Math.random() * 11 + 7) + "s";
+        el.style.animationDelay = (Math.random() * -18) + "s";
+        container.appendChild(el);
+      }
+    }
+
+    // ==================== TWINKLING STRING LIGHTS ====================
+    function createStringLights() {
+      const container = document.getElementById("string-lights");
+      if (!container) return;
+      const colors = ["bulb-red", "bulb-gold", "bulb-green", "bulb-white"];
+      const count = window.innerWidth < 500 ? 11 : 18;
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement("span");
+        bulb.className = `light-bulb ${colors[i % colors.length]}`;
+        container.appendChild(bulb);
+      }
+    }
+
+    // ==================== WHEEL MARQUEE BULBS ====================
+    let marqueeBulbs = [];
+    let marqueeStep = 0;
+    let marqueeTimer = null;
+
+    function createMarqueeBulbs() {
+      const ring = document.getElementById("wheel-marquee");
+      if (!ring) return;
+      ring.innerHTML = "";
+      marqueeBulbs = [];
+      const total = 16;
+      const radiusPct = 49.5;
+      for (let i = 0; i < total; i++) {
+        const angle = (i / total) * Math.PI * 2;
+        const x = Math.cos(angle) * radiusPct;
+        const y = Math.sin(angle) * radiusPct;
+        const bulb = document.createElement("span");
+        bulb.className = `marquee-bulb ${i % 2 === 1 ? "is-red" : ""}`;
+        bulb.style.left = `calc(50% + ${x}%)`;
+        bulb.style.top = `calc(50% + ${y}%)`;
+        ring.appendChild(bulb);
+        marqueeBulbs.push(bulb);
+      }
+      startMarqueeChase(false);
+    }
+
+    function startMarqueeChase(fast) {
+      if (marqueeTimer) clearInterval(marqueeTimer);
+      const speed = fast ? 95 : 420;
+      marqueeTimer = setInterval(() => {
+        marqueeStep = (marqueeStep + 1) % marqueeBulbs.length;
+        marqueeBulbs.forEach((b, i) => {
+          const isLit = fast
+            ? (i % 2 === marqueeStep % 2)
+            : (i === marqueeStep || i === (marqueeStep + 8) % marqueeBulbs.length || i === (marqueeStep + 4) % marqueeBulbs.length || i === (marqueeStep + 12) % marqueeBulbs.length);
+          b.classList.toggle("on", isLit);
+        });
+      }, speed);
+    }
+
+    // ==================== CANVAS WHEEL DRAWING ====================
+    const wheelCanvas = document.getElementById("wheel-canvas");
+    const wheelCtx = wheelCanvas.getContext("2d");
+    const pointerEl = document.getElementById("wheel-pointer");
+
+    function resizeWheelCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wheelCanvas.getBoundingClientRect();
+      const size = Math.max(rect.width, 200);
+      wheelCanvas.width = size * dpr;
+      wheelCanvas.height = size * dpr;
+      wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel(size);
+    }
+
+    function getTotalWeight() {
+      return wheelSlices.reduce((sum, s) => sum + s.weight, 0);
+    }
+
+    function drawWheel(size) {
+      const ctx = wheelCtx;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = cx - 6;
+      const totalWeight = getTotalWeight();
+
+      ctx.clearRect(0, 0, size, size);
+
+      let startAngle = currentRotation - Math.PI / 2; // 0 aligns to top pointer
+
+      wheelSlices.forEach((slice) => {
+        const sliceAngle = (slice.weight / totalWeight) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+
+        // Draw Slice Wedge
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = slice.bg;
+        ctx.fill();
+
+        // Gold divider lines
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#d4af37";
+        ctx.stroke();
+
+        // Draw Label Text
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = slice.text;
+
+        const isJackpot = slice.type === "jackpot";
+        const isCoal = slice.type === "coal";
+        const maxLabelLength = 15;
+        let displayLabel = slice.label;
+        if (displayLabel.length > maxLabelLength) {
+          displayLabel = displayLabel.slice(0, maxLabelLength - 1) + "…";
+        }
+
+        ctx.font = isJackpot
+          ? "bold 12px Inter, sans-serif"
+          : "600 13px Inter, sans-serif";
+
+        const labelText = isJackpot ? "★ JACKPOT" : (isCoal ? "🪨 Coal" : displayLabel);
+        ctx.fillText(labelText, radius - 16, 0);
+        ctx.restore();
+
+        startAngle = endAngle;
+      });
+    }
+
+    // Determine which slice is currently under the top pointer
+    function getSliceAtTopPointer(rotationRad) {
+      const totalWeight = getTotalWeight();
+      // Normalize pointer angle into [0, 2π) relative to wheel start
+      let normalized = ((-rotationRad) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      let acc = 0;
+      for (let i = 0; i < wheelSlices.length; i++) {
+        const sliceAngle = (wheelSlices[i].weight / totalWeight) * Math.PI * 2;
+        if (normalized >= acc && normalized < acc + sliceAngle) {
+          return i;
+        }
+        acc += sliceAngle;
+      }
+      return 0;
+    }
+
+    // ==================== SPIN LOGIC ====================
+    const spinBtn = document.getElementById("spin-btn");
+    const centerSpinBtn = document.getElementById("center-spin-btn");
+    const statusNote = document.getElementById("status-note");
+
+    function triggerSpin() {
+      if (isSpinning) return;
+
+      // Unlock Tone.js audio context on first user gesture
+      try {
+        if (typeof Tone !== "undefined" && Tone.context.state !== "running") {
+          Tone.start();
+        }
+        initAudio();
+      } catch (e) {}
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+      centerSpinBtn.disabled = true;
+      statusNote.textContent = "Spinning...";
+      startMarqueeChase(true);
+
+      // Scripted sequence:
+      // Spin 1 -> Guaranteed "Lump of Coal" (triggers the 5-second prank)
+      // Spin 2 -> Guaranteed "JACKPOT" (lets him pick whichever service he wants)
+      // Spin 3+ -> Random non-coal slice
+      spinCount++;
+      let chosen;
+      if (spinCount === 1) {
+        chosen = wheelSlices.findIndex((s) => s.type === "coal");
+      } else if (spinCount === 2) {
+        chosen = wheelSlices.findIndex((s) => s.type === "jackpot");
+      } else {
+        const eligibleIndices = wheelSlices
+          .map((s, idx) => ({ s, idx }))
+          .filter(({ s }) => s.type !== "coal");
+        chosen = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)].idx;
+      }
+
+      // Compute center angle of chosen slice
+      const totalWeight = getTotalWeight();
+      let startAngle = 0;
+      for (let i = 0; i < chosen; i++) {
+        startAngle += (wheelSlices[i].weight / totalWeight) * Math.PI * 2;
+      }
+      const sliceAngle = (wheelSlices[chosen].weight / totalWeight) * Math.PI * 2;
+      const jitter = (Math.random() * 0.6 + 0.2) * sliceAngle; // Land cleanly inside slice
+      const targetAngleFromZero = startAngle + jitter;
+
+      // Desired final rotation so targetAngleFromZero lands at top pointer
+      const baseTarget = (Math.PI * 2 - targetAngleFromZero) % (Math.PI * 2);
+      const currentMod = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let delta = baseTarget - currentMod;
+      if (delta <= 0) delta += Math.PI * 2;
+
+      const extraSpins = (Math.floor(Math.random() * 2) + 5) * Math.PI * 2; // 5-6 full spins
+      const totalDelta = extraSpins + delta;
+
+      const startRotation = currentRotation;
+      const duration = 4800; // ms
+      const startTime = performance.now();
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutCubic(progress);
+
+        currentRotation = startRotation + totalDelta * eased;
+
+        const rect = wheelCanvas.getBoundingClientRect();
+        drawWheel(Math.max(rect.width, 200));
+
+        // Pointer tick animation + subtle sound
+        const currentSlice = getSliceAtTopPointer(currentRotation);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          pointerEl.classList.add("pointer-tick");
+          setTimeout(() => pointerEl.classList.remove("pointer-tick"), 70);
+          playTick();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          centerSpinBtn.disabled = false;
+          statusNote.textContent = "";
+          startMarqueeChase(false);
+          handleSpinResult(wheelSlices[chosen]);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    function handleSpinResult(slice) {
+      if (slice.type === "coal") {
+        coalAlreadyHit = true;
+        showCoalJokeModal();
+      } else if (slice.type === "jackpot") {
+        fireConfetti(true);
+        playWinChime();
+        showJackpotModal();
+      } else {
+        fireConfetti(false);
+        playWinChime();
+        const wonService = services[slice.index];
+        showVoucherModal(wonService);
+      }
+    }
+
+    // ==================== COAL JOKE MODAL (EXACT 5-SECOND DELAY) ====================
+    const coalModal = document.getElementById("coal-modal");
+    const coalPunchline = document.getElementById("coal-punchline-container");
+    const coalRespinBtn = document.getElementById("coal-respin-btn");
+
+    function showCoalJokeModal() {
+      // Brief frosty screen shake & dark soot puff
+      const app = document.getElementById("app-container");
+      app.classList.remove("frosty-shake");
+      void app.offsetWidth;
+      app.classList.add("frosty-shake");
+      fireSootPuff();
+
+      // Guarantee NO button or punchline is visible initially
+      coalPunchline.classList.add("hidden");
+      coalModal.classList.remove("hidden");
+
+      if (coalTimeoutId) clearTimeout(coalTimeoutId);
+
+      // After EXACTLY 5 seconds (5000ms), reveal "Just kidding!" and the "Spin Again" button
+      coalTimeoutId = setTimeout(() => {
+        coalPunchline.classList.remove("hidden");
+        fireGoldSparkles();
+        playWinChime();
+      }, 5000);
+    }
+
+    coalRespinBtn.addEventListener("click", () => {
+      coalModal.classList.add("hidden");
+      coalPunchline.classList.add("hidden");
+    });
+
+    // ==================== JACKPOT MODAL ====================
+    const jackpotModal = document.getElementById("jackpot-modal");
+    const jackpotChoices = document.getElementById("jackpot-choices");
+
+    function showJackpotModal() {
+      jackpotChoices.innerHTML = "";
+      services.forEach((service) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full p-3.5 rounded-2xl bg-white/10 hover:bg-[#d4af37]/25 border border-[#d4af37]/50 text-left transition active:scale-[0.98]";
+        btn.innerHTML = `
+          <div class="font-serif-display font-bold text-lg text-[#faf6ee]">${escapeHtml(service.title)}</div>
+          <div class="text-xs text-[#e6dfd1]/75 mt-0.5">${escapeHtml(service.desc)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          jackpotModal.classList.add("hidden");
+          showVoucherModal(service);
+        });
+        jackpotChoices.appendChild(btn);
+      });
+      jackpotModal.classList.remove("hidden");
+    }
+
+    // ==================== VOUCHER MODAL & PRINTING ====================
+    const voucherModal = document.getElementById("voucher-modal");
+    const voucherTitleEl = document.getElementById("voucher-service-title");
+    const voucherDescEl = document.getElementById("voucher-service-desc");
+    const voucherCodeEl = document.getElementById("voucher-code");
+
+    function generateVoucherCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "XMAS26-";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function showVoucherModal(service) {
+      voucherTitleEl.textContent = service.title;
+      voucherDescEl.textContent = service.desc;
+      voucherCodeEl.textContent = generateVoucherCode();
+      voucherModal.classList.remove("hidden");
+    }
+
+    document.getElementById("print-voucher-btn").addEventListener("click", () => {
+      document.body.classList.remove("printing-all");
+      document.body.classList.add("printing-single");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-single"), 500);
+    });
+
+    document.getElementById("close-voucher-btn").addEventListener("click", () => {
+      voucherModal.classList.add("hidden");
+    });
+
+    // Print ALL 5 Services + 1 Jackpot Wildcard
+    document.getElementById("print-all-btn").addEventListener("click", () => {
+      const sheet = document.getElementById("print-all-sheet");
+      sheet.innerHTML = "";
+
+      const allCards = [
+        ...services.map(s => ({ title: s.title, desc: s.desc, tag: "Official Voucher" })),
+        { title: "★ JACKPOT: Your Choice", desc: "Redeem for whichever Act of Service you want most!", tag: "Wildcard Voucher" }
+      ];
+
+      allCards.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "print-voucher-item text-center";
+        card.innerHTML = `
+          <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#8f1d21; margin-bottom:6px;">
+            ${item.tag} • Christmas 2026
+          </div>
+          <div style="font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#14281f; margin-bottom:6px;">
+            ${escapeHtml(item.title)}
+          </div>
+          <div style="font-size:12px; color:#3f4642; margin-bottom:10px;">
+            ${escapeHtml(item.desc)}
+          </div>
+          <div style="border-top:1px dashed #b88a1e; padding-top:8px; font-size:10px; font-weight:600; color:#8f1d21;">
+            Redeemable Anytime in 2027 &nbsp;|&nbsp; ${generateVoucherCode()}
+          </div>
+        `;
+        sheet.appendChild(card);
+      });
+
+      document.body.classList.remove("printing-single");
+      document.body.classList.add("printing-all");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-all"), 500);
+    });
+
+    // Reset spin state (helpful while testing)
+    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+      coalAlreadyHit = false;
+      spinCount = 0;
+      currentRotation = 0;
+      const rect = wheelCanvas.getBoundingClientRect();
+      drawWheel(Math.max(rect.width, 200));
+      statusNote.textContent = "Wheel reset!";
+      setTimeout(() => { statusNote.textContent = ""; }, 1800);
+    });
+
+    // ==================== CUSTOMIZER / EDITOR MODAL ====================
+    const editorModal = document.getElementById("editor-modal");
+    const editorFields = document.getElementById("editor-fields");
+
+    document.getElementById("open-editor-btn").addEventListener("click", () => {
+      editorFields.innerHTML = "";
+      services.forEach((s, i) => {
+        const group = document.createElement("div");
+        group.className = "p-3 rounded-xl bg-white/5 border border-white/10";
+        group.innerHTML = `
+          <label class="block text-[11px] font-semibold text-amber-200 uppercase tracking-wider mb-1">Slice #${i + 1}</label>
+          <input type="text" data-index="${i}" data-field="title" value="${escapeAttr(s.title)}" placeholder="Short Title (e.g. Car Detail)"
+            class="w-full mb-2 px-3 py-2 rounded-lg bg-black/30 border border-white/15 text-sm text-white focus:outline-none focus:border-[#d4af37]" />
+          <input type="text" data-index="${i}" data-field="desc" value="${escapeAttr(s.desc)}" placeholder="Description for voucher"
+            class="w-full px-3 py-2 rounded-lg bg-black/30 border border-white/15 text-xs text-gray-200 focus:outline-none focus:border-[#d4af37]" />
+        `;
+        editorFields.appendChild(group);
+      });
+      editorModal.classList.remove("hidden");
+    });
+
+    document.getElementById("close-editor-btn").addEventListener("click", () => {
+      editorModal.classList.add("hidden");
+    });
+
+    document.getElementById("save-editor-btn").addEventListener("click", () => {
+      const inputs = editorFields.querySelectorAll("input");
+      inputs.forEach((input) => {
+        const idx = parseInt(input.dataset.index, 10);
+        const field = input.dataset.field;
+        const val = input.value.trim();
+        services[idx][field] = val || DEFAULT_SERVICES[idx][field];
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(services));
+      } catch (e) {}
+      wheelSlices = getWheelSlices();
+      const rect = wheelCanvas.getBoundingClientRect();
+      drawWheel(Math.max(rect.width, 200));
+      editorModal.classList.add("hidden");
+      statusNote.textContent = "Services updated!";
+      setTimeout(() => { statusNote.textContent = ""; }, 1800);
+    });
+
+    document.getElementById("restore-defaults-btn").addEventListener("click", () => {
+      services = DEFAULT_SERVICES.map(s => ({ ...s }));
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      wheelSlices = getWheelSlices();
+      const rect = wheelCanvas.getBoundingClientRect();
+      drawWheel(Math.max(rect.width, 200));
+      editorModal.classList.add("hidden");
+    });
+
+    // ==================== CONFETTI ANIMATION ====================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function fireConfetti(isJackpot) {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = isJackpot
+        ? ["#facc15", "#d4af37", "#fef08a", "#ffffff", "#8f1d21"]
+        : ["#d4af37", "#f3e5ab", "#8f1d21", "#faf6ee", "#2d6a4f"];
+      confettiParticles = [];
+
+      const count = isJackpot ? 150 : 110;
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * (isJackpot ? 16 : 14),
+          vy: (Math.random() - 1) * (isJackpot ? 17 : 15) - 3,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          opacity: 1,
+          shape: isJackpot && i % 4 === 0 ? "star" : "rect",
+          gravity: 0.35,
+          decay: 0.008
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function fireSootPuff() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#1f2428", "#2d3339", "#4b5563", "#374151"];
+      for (let i = 0; i < 45; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 40,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.7) * 6,
+          size: Math.random() * 14 + 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: 0,
+          rotSpeed: 0,
+          opacity: 0.75,
+          shape: "smoke",
+          gravity: -0.05,
+          decay: 0.014
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function fireGoldSparkles() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#fef08a", "#facc15", "#d4af37", "#ffffff"];
+      for (let i = 0; i < 65; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.52,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.85) * 11,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          opacity: 1,
+          shape: "star",
+          gravity: 0.18,
+          decay: 0.012
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function drawStar(ctx, size) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const outer = size;
+        const inner = size * 0.42;
+        ctx.lineTo(Math.cos((i * 72 - 18) * Math.PI / 180) * outer, Math.sin((i * 72 - 18) * Math.PI / 180) * outer);
+        ctx.lineTo(Math.cos((i * 72 + 18) * Math.PI / 180) * inner, Math.sin((i * 72 + 18) * Math.PI / 180) * inner);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function updateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += (p.gravity !== undefined ? p.gravity : 0.35);
+        p.rotation += p.rotSpeed;
+        p.opacity -= (p.decay !== undefined ? p.decay : 0.008);
+
+        if (p.opacity > 0 && p.y < confettiCanvas.height + 30 && p.y > -60) {
+          alive++;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.fillStyle = p.color;
+          if (p.shape === "smoke") {
+            confettiCtx.beginPath();
+            confettiCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+            confettiCtx.fill();
+          } else if (p.shape === "star") {
+            drawStar(confettiCtx, p.size);
+          } else {
+            confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          }
+          confettiCtx.restore();
+        }
+      });
+
+      if (alive > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiAnimating = false;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // ==================== EVENT BINDINGS & INIT ====================
+    spinBtn.addEventListener("click", triggerSpin);
+    centerSpinBtn.addEventListener("click", triggerSpin);
+    wheelCanvas.addEventListener("click", triggerSpin);
+    window.addEventListener("resize", resizeWheelCanvas);
+
+    window.addEventListener("load", () => {
+      createSnowflakes();
+      createStringLights();
+      createMarqueeBulbs();
+      resizeWheelCanvas();
+    });
+  </script>
+</body>
+</html>
