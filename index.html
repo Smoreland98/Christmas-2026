@@ -330,6 +330,11 @@
 
     .bow { position: absolute; left: 28.6%; top: 90.5%; width: 42.8%; pointer-events: none; filter: drop-shadow(3px 6px 5px rgba(15, 16, 14, 0.42)); }
 
+    #bow-hold { position: absolute; left: 26%; top: 97%; width: 48%; height: 40%; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+    /* The bow slowly tightens while it is held */
+    .bow { transform-origin: 50% 28%; transition: transform 0.3s; }
+    #bow-hold.holding + .bow { transform: scale(0.86); transition: transform 3s ease-in; }
+
     /* No faded buttons showing behind an open card */
     body:has(.overlay:not(.hidden)) .controls { visibility: hidden; }
     .controls { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--plate) * 0.36 + 14px); }
@@ -506,6 +511,8 @@
       </div>
       <button id="center-spin-btn" type="button" aria-label="Spin the wheel">Spin</button>
 
+      <!-- Easter egg: hold the bow for 3 seconds to wrap the present up again -->
+      <div id="bow-hold"></div>
       <img class="bow" data-art="bow" alt="">
     </div>
 
@@ -1249,7 +1256,8 @@
       }, 1800);
     }
 
-    $("reset-demo-btn").addEventListener("click", () => {
+    // Forgets everything on this phone and wraps the present up again
+    function startOver() {
       if (isSpinning) return;
       progress = { opened: false, coalSeen: false, voucher: null };
       saveProgress();
@@ -1258,7 +1266,28 @@
       $("setup-gear").classList.add("hidden");
       $("setup-links").classList.add("hidden");
       wrapPresent();
+    }
+    $("reset-demo-btn").addEventListener("click", startOver);
+
+    // Easter egg: press and hold the bow on the wreath for 3 seconds to start over
+    const bowHold = $("bow-hold");
+    let holdTimer = null;
+    function letGoOfBow() {
+      clearTimeout(holdTimer);
+      bowHold.classList.remove("holding");
+    }
+    bowHold.addEventListener("pointerdown", (e) => {
+      if (isSpinning) return;
+      bowHold.setPointerCapture(e.pointerId);
+      bowHold.classList.add("holding");
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        letGoOfBow();
+        startOver();
+      }, 3000);
     });
+    ["pointerup", "pointercancel"].forEach((type) => bowHold.addEventListener(type, letGoOfBow));
+    bowHold.addEventListener("contextmenu", (e) => e.preventDefault());
 
     function redrawGifts() {
       wheelSlices = getWheelSlices();
