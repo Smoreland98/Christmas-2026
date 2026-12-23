@@ -1450,13 +1450,17 @@
       const target = FULL_TURN - stopAt;
       const startRotation = currentRotation % FULL_TURN;
       const toTarget = (((target - startRotation) % FULL_TURN) + FULL_TURN) % FULL_TURN;
-      // The coal spins look rigged on purpose: it rolls past coal, stops on the gift next to it,
-      // waits just long enough for him to think he won it, then creeps backwards onto coal.
-      const nextDoor = wheelSlices[(chosen + wheelSlices.length - 1) % wheelSlices.length].angle;
-      const settle = wanders ? 0.022 : stopAt - before + nextDoor * (0.4 + Math.random() * 0.2); // radians it goes back at the end
-      // The timing changes from spin to spin after the first two, so he never knows when it will cheat.
-      const seenItBefore = progress.voucher && progress.voucher.coalSince;
-      const waiting = wanders ? 0 : seenItBefore ? 0.35 + Math.random() * 0.75 : 0.75; // seconds it sits on the wrong slice
+      // The coal spins look rigged on purpose. It stops on a gift next to coal and waits, as if he
+      // had won it, then glides over to coal. They take turns: just past coal and back again, then
+      // just short of coal and on again.
+      const goesBack = progress.coal % 2 === 0;
+      const count = wheelSlices.length;
+      const short = 0.2 + Math.random() * 0.15; // how far into the gift it stops, as a share of it
+      const settle = wanders ? 0.022 // radians it goes back at the end; less than 0 is onwards
+        : goesBack ? stopAt - before + wheelSlices[(chosen + count - 1) % count].angle * (short + 0.1)
+        : stopAt - before - angle - wheelSlices[(chosen + 1) % count].angle * short;
+      const waiting = wanders ? 0 : (progress.voucher ? 0.65 : 0.5) + Math.random() * 0.2; // seconds it sits on the gift
+      const rocking = wanders ? 0.3 : 1.7; // seconds it takes to get from there to where it ends
 
       // It leaves his finger at the speed he gave it. A weak swipe is helped along, and a harder one
       // goes round more times. Spins just for fun are shorter.
@@ -1470,7 +1474,6 @@
       const slowingTurn = turns * FULL_TURN + toTarget + settle - helpedTurn;
       const slowing = (slowingTurn * slowness) / top; // seconds
       const slowed = helped + slowing;
-      const rocking = wanders ? 0.3 : seenItBefore ? 1.2 + Math.random() * 0.6 : 1.7; // seconds it takes to go back
       const startTime = performance.now();
 
       function rotationAt(s) {
@@ -1479,12 +1482,8 @@
           return startRotation + from * s + ((top - from) * s * s) / (2 * helped);
         }
         if (s < slowed) return startRotation + helpedTurn + slowingTurn * (1 - Math.pow(1 - (s - helped) / slowing, slowness));
-        const ease = (t) => 0.5 - Math.cos(Math.min(Math.max(t, 0), 1) * Math.PI) / 2;
-        const back = Math.min(Math.max(s - slowed - waiting, 0), rocking);
-        // A rigged one gives a guilty little twitch first, then goes for it
-        const twitch = wanders ? 0 : 0.06;
-        const gone = wanders ? settle * ease(back / rocking) : twitch * ease(back / 0.18) + (settle - twitch) * ease((back - 0.42) / (rocking - 0.42));
-        return startRotation + helpedTurn + slowingTurn - gone;
+        const t = Math.min(Math.max(s - slowed - waiting, 0) / rocking, 1);
+        return startRotation + helpedTurn + slowingTurn - settle * (0.5 - Math.cos(t * Math.PI) / 2);
       }
 
       function animateSpin(now) {
