@@ -602,7 +602,95 @@
       main { transition: none; }
     }
 
+    /* ==================== ON A TV ==================== */
+    /* Only used when the page is opened in a TV's browser. --u is the TV's size, worked out below. */
+    .tv main { padding: calc(var(--edge) + 9px * var(--u)) 22px calc(var(--edge) + 62px * var(--u)); }
+    .tv main::before, .tv main::after { height: var(--edge) !important; background-size: var(--edge) !important; }
+    .tv h1 { font-size: calc(58px * var(--u)) !important; }
+    .tv .wheel { margin-top: calc(var(--plate) * 0.14); }
+    .tv .intro, .tv .intro.first { max-width: none; min-height: calc(32px * var(--u)); margin-top: 2px; font-size: calc(24px * var(--u)); white-space: normal; }
+    .tv #wheel-pointer, .tv #sound-btn, .tv .controls, .tv #setup-gear, .tv footer { zoom: var(--u); }
+    .tv #sound-btn { top: 46px; right: 58px; }
+    .tv #setup-gear, .tv footer { top: 100px; }
+    .tv #setup-gear { left: 48px; }
+    .tv footer { right: 48px; }
+    .tv .controls { bottom: calc(var(--edge) / var(--u) + 9px); }
+    .tv #snowfight { height: calc(var(--man) + 34px * var(--u)); }
+    .tv #snowfight .drift { height: calc(84px * var(--u)); }
+    .tv .snowman { bottom: calc(34px * var(--u)); }
+    .tv #yard { max-width: calc(980px * var(--u)); }
+    .tv #wrapping { --bow: var(--tv-bow); --knot: 30vh; cursor: default; }
+    .tv .gift-tag { transform: rotate(-3deg) scale(calc(var(--u) * 1.15)); }
+    .tv .gift-tag span { font-size: 21px; }
+    .tv #wheel-canvas { cursor: default; }
+    .tv #pile-canvas { height: 205px; }
+    .tv .overlay { overflow: hidden; }
+    .tv #coal-punchline-container > div { padding: 0 12px 12px; }
+    .tv #jackpot-modal .card { max-width: 760px; }
+    .tv #jackpot-choices { display: grid; grid-template-columns: 1fr 1fr; grid-column-gap: 26px; }
+    .tv .choice { display: block; position: relative; min-height: 84px; padding: 8px 40px 8px 82px; }
+    .tv .choice .painting { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); }
+    .tv .choice::after { position: absolute; right: 7px; top: 50%; margin-top: -13px; }
+    .tv .pick-bar { position: static; }
+    .tv.card-open h1, .tv.card-open .intro { opacity: 0; }
+    .tv.card-open .controls, .tv.card-open #sound-btn { visibility: hidden; }
+    /* Where the remote is */
+    .tv :focus { outline: none; }
+    .tv.remote .btn:focus, .tv.remote .plain-btn:focus, .tv.remote #sound-btn:focus, .tv.remote .choice:focus { outline: 4px solid #f3d58a; outline-offset: 4px; }
+    .tv.remote .card .btn:focus, .tv.remote .choice:focus { outline-color: var(--green); }
+    .tv.remote .choice:focus { z-index: 1; outline-offset: -4px; }
+    .tv.remote #wheel-canvas:focus { box-shadow: 0 0 0 calc(5px * var(--u)) #f3d58a; }
+    .tv #jackpot-choices .choice:not(.picked) .painting, .tv #jackpot-choices .choice:not(.picked) div { opacity: 0.88 !important; }
   </style>
+  <script>
+    // A TV's browser says so. Adding ?tv to the address turns this on anywhere, for trying it out.
+    const ON_TV = /SMART-?TV|Smart TV|Tizen(?!.*Mobile)|Web0S|webOS|NetCast|HbbTV|VIDAA|BRAVIA|Google ?TV|Android TV|CrKey|\bAFT[A-Z]|Roku/i.test(navigator.userAgent) || /[?&#]tv\b/.test(location.search + location.hash);
+
+    // Older browsers don't know some of the newer sizing words, so say the same thing in older ones
+    (() => {
+      const can = (name, value) => window.CSS && CSS.supports && CSS.supports(name, value);
+      const swaps = [];
+      if (!can("height", "1svh")) swaps.push([/(\d)svh/g, "$1vh"]);
+      if (!can("inset", "0")) swaps.push([/([\s{;])inset: ([^;]+);/g, "$1top: $2; right: $2; bottom: $2; left: $2;"]);
+      if (!can("aspect-ratio", "1")) swaps.push([/aspect-ratio: 1;/g, "height: var(--plate);"], [/aspect-ratio: 772 \/ 930;/g, "height: calc(var(--bow) * 1.2047);"]);
+      if (!can("translate", "0 0")) swaps.push([/translate: calc\(-?50vw [-+] 90px\) 0;/g, "display: none;"]);
+      if (swaps.length) document.querySelectorAll("style").forEach((style) => {
+        style.textContent = swaps.reduce((text, [from, to]) => text.replace(from, to), style.textContent);
+      });
+      if (!window.Animation || !("finished" in Animation.prototype)) {
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (...how) {
+          const move = animate.apply(this, how);
+          move.finished = new Promise((done) => { move.onfinish = done; move.oncancel = done; });
+          return move;
+        };
+      }
+      // The very oldest squash the built-in lettering together, so they use their own
+      if (!can("width", "clamp(1px, 2px, 3px)")) document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("style").forEach((style) => { if (/@font-face/.test(style.textContent)) style.remove(); });
+      });
+      if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...items) {
+        this.textContent = "";
+        this.append(...items);
+      };
+    })();
+
+    // Everything grows with the TV, as if the page were 760 tall
+    function fitToTv() {
+      const u = Math.max(innerHeight / 760, 0.5);
+      const set = (name, value) => document.documentElement.style.setProperty(name, value);
+      set("--u", u.toFixed(3));
+      set("--edge", `${Math.round(28 * u)}px`);
+      set("--plate", `${Math.round(Math.min(368 * u, innerWidth * 0.5))}px`);
+      set("--man", `${Math.round(185 * u)}px`);
+      set("--tv-bow", `${Math.round(Math.min(innerHeight * 0.4, innerWidth * 0.5))}px`);
+    }
+    if (ON_TV) {
+      document.documentElement.classList.add("tv");
+      fitToTv();
+      window.addEventListener("resize", fitToTv);
+    }
+  </script>
 </head>
 <body>
   <!-- ==================== THE WRAPPED PRESENT ==================== -->
@@ -1531,7 +1619,7 @@
       } else if (coal > 1) {
         introLine.textContent = `${lumps} so far.\nKeep spinning until you get a gift.`;
       } else {
-        introLine.textContent = coal ? "One more spin. This one counts." : "Spin the wheel to see your present.";
+        introLine.textContent = coal ? "One more spin. This one counts." : ON_TV ? "Press OK to spin the wheel and see your present." : "Spin the wheel to see your present.";
       }
       $("view-voucher-btn").classList.toggle("hidden", !hasGift);
       $("view-voucher-btn").textContent = hasGift && progress.voucher.gifts.length > 1 ? "View my gifts" : "View my gift";
@@ -1639,7 +1727,7 @@
         return;
       }
       if (rolled < 0) rollThrough([[from, 320]]);
-      if (e.type === "pointerup") flashNote(rolled < -0.15 ? "Other way! It only spins clockwise." : "Give it a good swipe, clockwise.");
+      if (e.type === "pointerup" && !ON_TV) flashNote(rolled < -0.15 ? "Other way! It only spins clockwise." : "Give it a good swipe, clockwise.");
     }
     wheelCanvas.addEventListener("pointerup", letGoOfWheel);
     wheelCanvas.addEventListener("pointercancel", letGoOfWheel);
@@ -2061,8 +2149,9 @@
       const button = $("view-voucher-btn");
       const from = card.getBoundingClientRect();
       const to = button.getBoundingClientRect();
-      card.style.setProperty("--to-x", `${to.left + to.width / 2 - from.left - from.width / 2}px`);
-      card.style.setProperty("--to-y", `${to.top + to.height / 2 - from.top - from.height / 2}px`);
+      const size = Number(card.parentElement.style.zoom) || 1; // cards are enlarged on a TV
+      card.style.setProperty("--to-x", `${(to.left + to.width / 2 - from.left - from.width / 2) / size}px`);
+      card.style.setProperty("--to-y", `${(to.top + to.height / 2 - from.top - from.height / 2) / size}px`);
       overlay.classList.add("tucking");
       setTimeout(() => {
         button.classList.add("pressed");
@@ -2193,6 +2282,107 @@
     showSoundButton();
 
     // ==================== START ====================
+    // ==================== ON A TV: THE REMOTE ====================
+    // Some TVs move a pointer around the page and OK clicks; others send the arrow and OK buttons
+    // as keys. Both work. None of this runs on a phone, where the wheel is only spun by swiping.
+    if (ON_TV) {
+      const html = document.documentElement;
+      const spinFromRemote = () => { if (!isSpinning && !grab) spinWheel(12 + Math.random() * 4); };
+      const overlays = [...document.querySelectorAll(".overlay")];
+      const openOverlay = () => overlays.find((o) => !o.classList.contains("hidden") && !o.classList.contains("closing") && !o.classList.contains("tucking"));
+      document.querySelector(".gift-tag span").textContent = "Press OK to open";
+      document.querySelector("#jackpot-modal .plate > p").textContent = "Choose your two favorites.";
+
+      // Clicks: anywhere on the page spins, so he doesn't have to aim
+      $("app-container").addEventListener("click", (e) => {
+        if (!e.target.closest("button, #greeting, #bow-hold")) spinFromRemote();
+      });
+      wrapping.addEventListener("click", () => {
+        if (!wrapping.classList.contains("touched")) unwrapByItself();
+      });
+
+      // Cards are made as large as the screen allows, with nothing to scroll
+      const fitCard = (overlay) => {
+        const card = overlay.querySelector(".card-wrap") || overlay.querySelector(".card");
+        card.style.zoom = 1;
+        const joke = overlay.querySelector("#coal-punchline-container:not(.told) > div");
+        const tall = card.offsetHeight + (joke ? joke.scrollHeight : 0);
+        card.style.zoom = Math.min(innerHeight * 0.9 / tall, innerHeight / 760 * 1.4, (innerWidth - 44) / card.offsetWidth).toFixed(3);
+      };
+      const watcher = new MutationObserver((changes) => {
+        html.classList.toggle("card-open", !!openOverlay());
+        changes.forEach(({ target, oldValue }) => {
+          if (/\bhidden\b/.test(oldValue) && !target.classList.contains("hidden")) fitCard(target);
+        });
+      });
+      overlays.forEach((o) => {
+        watcher.observe(o, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+        if (!o.classList.contains("hidden")) fitCard(o);
+      });
+      html.classList.toggle("card-open", !!openOverlay());
+
+      // Keys
+      const canUse = (el) => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
+      const choices = () => {
+        if (!wrapping.classList.contains("hidden")) return [wrapping];
+        const overlay = openOverlay();
+        return [...(overlay ? overlay.querySelectorAll("button, input") : document.querySelectorAll("#wheel-canvas, main button"))].filter(canUse);
+      };
+      const firstOf = (list) => list.find((el) => el === wheelCanvas) || list.find((el) => el.matches(".choice")) || list.find((el) => el.matches(".btn")) || list[0];
+      // Once he uses the buttons, something is always marked as the one OK will press
+      setInterval(() => {
+        if (!html.classList.contains("remote")) return;
+        const list = choices();
+        if (list.length && !list.includes(document.activeElement)) firstOf(list).focus({ preventScroll: true });
+      }, 250);
+      const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], 37: [-1, 0], 39: [1, 0], 38: [0, -1], 40: [0, 1] };
+      document.addEventListener("keydown", (e) => {
+        const arrow = ARROWS[e.key] || ARROWS[e.keyCode];
+        const ok = e.key === "Enter" || e.key === "Select" || e.key === "Accept" || e.keyCode === 13;
+        if (!arrow && !ok) return;
+        if (e.target.tagName === "INPUT" && !ok && arrow[0]) return; // moving within the words
+        e.preventDefault();
+        e.stopPropagation();
+        html.classList.add("remote");
+        initAudio();
+        startMusic();
+        const list = choices();
+        if (e.repeat && ok || !list.length) return;
+        const now = list.includes(document.activeElement) ? document.activeElement : null;
+        const first = firstOf(list);
+        if (ok) {
+          const chosen = now || first;
+          chosen.focus({ preventScroll: true });
+          if (chosen === wrapping) {
+            if (!wrapping.classList.contains("touched")) unwrapByItself();
+          } else if (chosen === wheelCanvas) spinFromRemote();
+          else chosen.click();
+          return;
+        }
+        // From the page itself, the arrows start at the wheel
+        if (!now && first !== wheelCanvas) {
+          first.focus({ preventScroll: true });
+          return;
+        }
+        const from = now || first;
+        // The nearest thing in that direction
+        const middle = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+        const [x, y] = middle(from);
+        let best = null;
+        let least = Infinity;
+        list.forEach((el) => {
+          const [ex, ey] = middle(el);
+          const along = (ex - x) * arrow[0] + (ey - y) * arrow[1];
+          const aside = Math.abs((ex - x) * arrow[1]) + Math.abs((ey - y) * arrow[0]);
+          if (el === from || along < 8 || (from === wheelCanvas && arrow[1] < 0)) return;
+          if (along + aside * 2 < least) { least = along + aside * 2; best = el; }
+        });
+        if (best) best.focus({ preventScroll: true });
+        // Up five times quickly from the wheel shows the setup controls, like tapping "Merry Christmas"
+        else if (from === wheelCanvas && arrow[1] < 0) $("greeting").click();
+      }, true);
+    }
+
     let snowWidth = innerWidth;
     window.addEventListener("resize", () => {
       drawWheel();
